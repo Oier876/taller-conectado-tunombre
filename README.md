@@ -5,8 +5,8 @@
 
 | | |
 |---|---|
-| **Autor/a** | _Nombre y apellidos_ |
-| **Web publicada** | _https://tuusuario.github.io/taller-conectado-tunombre/_ |
+| **Autor/a** | _Oier Arrugaeta |
+| **Web publicada** | https://oier876.github.io/taller-conectado-tunombre/ |
 | **Mis tecnologías (Sprint 4)** | _..._ |
 
 ## La nube en mi vida (Sprint 0)
