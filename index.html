@@ -10,9 +10,27 @@
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
   <header class="bg-slate-900 text-white">
-    <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
       <a href="index.html" class="font-bold text-lg">TXIRBIL <span class="text-amber-400">Taller Conectado</span></a>
-      <nav class="text-sm text-slate-300">Menú en construcción</nav>
+      <nav aria-label="Navegación principal" class="hidden md:flex flex-wrap items-center gap-2 text-sm">
+        <a href="index.html" aria-current="page" class="rounded bg-amber-400 px-3 py-2 font-semibold text-slate-900">Inicio</a>
+        <a href="nube.html" class="rounded px-3 py-2 text-slate-200 hover:bg-slate-700">La nube</a>
+        <a href="partes.html" class="rounded px-3 py-2 text-slate-200 hover:bg-slate-700">Partes</a>
+        <a href="maquina-conectada.html" class="rounded px-3 py-2 text-slate-200 hover:bg-slate-700">Máquina conectada</a>
+        <a href="tecnologias.html" class="rounded px-3 py-2 text-slate-200 hover:bg-slate-700">Tecnologías</a>
+        <a href="propuesta.html" class="rounded px-3 py-2 text-slate-200 hover:bg-slate-700">Propuesta</a>
+      </nav>
+      <details class="relative md:hidden">
+        <summary class="cursor-pointer list-none rounded border border-slate-600 px-4 py-2 text-sm font-semibold">☰ Menú</summary>
+        <nav aria-label="Navegación principal" class="absolute right-0 z-10 mt-2 grid min-w-52 rounded-lg bg-white p-2 text-slate-800 shadow-lg">
+          <a href="index.html" aria-current="page" class="rounded bg-amber-100 px-4 py-3 font-semibold">Inicio</a>
+          <a href="nube.html" class="rounded px-4 py-3 hover:bg-slate-100">La nube</a>
+          <a href="partes.html" class="rounded px-4 py-3 hover:bg-slate-100">Partes</a>
+          <a href="maquina-conectada.html" class="rounded px-4 py-3 hover:bg-slate-100">Máquina conectada</a>
+          <a href="tecnologias.html" class="rounded px-4 py-3 hover:bg-slate-100">Tecnologías</a>
+          <a href="propuesta.html" class="rounded px-4 py-3 hover:bg-slate-100">Propuesta</a>
+        </nav>
+      </details>
     </div>
   </header>
 
@@ -85,10 +103,23 @@
         </div>
       </div>
     </section>
+
+    <section id="nuestras-maquinas" class="max-w-5xl mx-auto px-4 py-12 md:py-16">
+      <p class="uppercase tracking-widest text-sm text-slate-500">Parque de máquinas</p>
+      <h2 class="text-3xl font-bold mt-2">Nuestras máquinas</h2>
+      <p class="mt-4 text-slate-600 max-w-3xl">
+        Este es el equipo de torneado, fresado y acabado de TXIRBIL. La información se carga
+        desde el archivo de máquinas del proyecto.
+      </p>
+      <p id="maquinas-mensaje" role="status" class="mt-5 text-slate-600">Cargando máquinas…</p>
+      <div id="maquinas-lista" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-5"></div>
+    </section>
   </main>
 
   <footer class="bg-slate-900 text-slate-400 text-xs text-center py-6">
     TXIRBIL Mecanizados S.L. · Empresa ficticia con fines educativos
   </footer>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="js/maquinas.js" defer></script>
 </body>
 </html>
