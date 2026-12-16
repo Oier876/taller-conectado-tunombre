@@ -1,5 +1,5 @@
 // Pega aquí las direcciones públicas de la hoja CSV y del formulario de Google.
-const CSV_URL = "";
+const SHEET_URL = "";
 const FORMULARIO_URL = "";
 
 const CAMPOS_REQUERIDOS = [
@@ -16,6 +16,7 @@ const CAMPOS_REQUERIDOS = [
 
 const botonActualizar = document.querySelector("#actualizar-partes");
 const mensajePartes = document.querySelector("#estado-partes");
+const mensajeSincronizacion = document.querySelector("#ultima-sincronizacion");
 const cuerpoTabla = document.querySelector("#tabla-partes");
 const mensajeQr = document.querySelector("#estado-qr");
 const contenedorQr = document.querySelector("#codigo-qr");
@@ -169,7 +170,7 @@ function mostrarPartes(partes) {
       crearCelda(formatoNumero.format(parte.buenas), "text-right tabular-nums"),
       crearCelda(formatoNumero.format(parte.defectuosas), "text-right tabular-nums"),
       crearCelda(parte.hayIncidencia ? "Sí" : "No", "font-semibold"),
-      crearCelda(parte.descripcion)
+      crearCelda(parte.descripcion, "whitespace-pre-line")
     );
 
     cuerpoTabla.append(fila);
@@ -211,19 +212,19 @@ function mostrarErrorPartes(mensaje) {
     "mt-4 rounded-lg border border-red-200 bg-red-50 p-4 text-red-900";
 }
 
-function cargarPartes() {
-  if (!CSV_URL.trim()) {
+async function cargarPartes() {
+  if (!SHEET_URL.trim()) {
     mostrarErrorPartes(
-      "Falta configurar la dirección CSV. Pégala en la constante CSV_URL de js/partes.js."
+      "Falta configurar la dirección CSV. Pégala en la constante SHEET_URL de js/partes.js."
     );
     return;
   }
 
   let direccionCsv;
   try {
-    direccionCsv = new URL(CSV_URL);
+    direccionCsv = new URL(SHEET_URL);
   } catch {
-    mostrarErrorPartes("La dirección CSV no es válida. Revisa CSV_URL en js/partes.js.");
+    mostrarErrorPartes("La dirección CSV no es válida. Revisa SHEET_URL en js/partes.js.");
     return;
   }
 
@@ -241,59 +242,58 @@ function cargarPartes() {
   mensajePartes.textContent = "Cargando los partes desde Google Sheets…";
   mensajePartes.className = "mt-4 rounded-lg bg-blue-50 p-4 text-blue-900";
 
-  window.Papa.parse(CSV_URL, {
-    download: true,
-    header: true,
-    skipEmptyLines: "greedy",
-    complete(resultado) {
-      if (resultado.errors.length > 0) {
-        mostrarErrorPartes(
-          `No se pudo leer el CSV: ${resultado.errors[0].message}`
-        );
-        botonActualizar.disabled = false;
-        return;
-      }
-
-      const encabezados = (resultado.meta.fields || []).map((campo) =>
-        campo.replace(/^\uFEFF/, "").trim()
-      );
-      const camposFaltantes = CAMPOS_REQUERIDOS.filter(
-        (campo) => !encabezados.includes(campo)
-      );
-
-      if (camposFaltantes.length > 0) {
-        mostrarErrorPartes(
-          `Faltan columnas en la hoja: ${camposFaltantes.join(", ")}. Revisa que se haya publicado la pestaña correcta.`
-        );
-        botonActualizar.disabled = false;
-        return;
-      }
-
-      try {
-        const partes = resultado.data.map((fila, indice) =>
-          convertirFila(fila, indice + 2)
-        );
-
-        partes.sort((primero, segundo) => segundo.fechaOrden - primero.fechaOrden);
-        mostrarResumen(partes);
-        mostrarPartes(partes);
-        mensajePartes.textContent =
-          `Se han cargado ${formatoNumero.format(partes.length)} partes.`;
-        mensajePartes.className =
-          "mt-4 rounded-lg border border-green-200 bg-green-50 p-4 text-green-900";
-      } catch (error) {
-        mostrarErrorPartes(`No se pudieron procesar los datos: ${error.message}`);
-      }
-
-      botonActualizar.disabled = false;
-    },
-    error(error) {
-      mostrarErrorPartes(
-        `No se pudo descargar la hoja. Comprueba que esté publicada como CSV y que el enlace sea correcto. Detalle: ${error.message}`
-      );
-      botonActualizar.disabled = false;
+  try {
+    const respuesta = await fetch(direccionCsv.href, { cache: "no-store" });
+    if (!respuesta.ok) {
+      throw new Error(`Google Sheets respondió con el estado ${respuesta.status}.`);
     }
-  });
+
+    const csv = await respuesta.text();
+    const resultado = window.Papa.parse(csv, {
+      header: true,
+      skipEmptyLines: "greedy"
+    });
+
+    if (resultado.errors.length > 0) {
+      throw new Error(`No se pudo leer el CSV: ${resultado.errors[0].message}`);
+    }
+
+    const encabezados = (resultado.meta.fields || []).map((campo) =>
+      campo.replace(/^\uFEFF/, "").trim()
+    );
+    const camposFaltantes = CAMPOS_REQUERIDOS.filter(
+      (campo) => !encabezados.includes(campo)
+    );
+
+    if (camposFaltantes.length > 0) {
+      throw new Error(
+        `Faltan columnas en la hoja: ${camposFaltantes.join(", ")}. Revisa que se haya publicado la pestaña correcta.`
+      );
+    }
+
+    const partes = resultado.data.map((fila, indice) =>
+      convertirFila(fila, indice + 2)
+    );
+
+    partes.sort((primero, segundo) => segundo.fechaOrden - primero.fechaOrden);
+    mostrarResumen(partes);
+    mostrarPartes(partes);
+    mensajePartes.textContent =
+      `Se han cargado ${formatoNumero.format(partes.length)} partes.`;
+    mensajePartes.className =
+      "mt-4 rounded-lg border border-green-200 bg-green-50 p-4 text-green-900";
+    mensajeSincronizacion.textContent =
+      `Última sincronización: ${new Intl.DateTimeFormat("es-ES", {
+        dateStyle: "short",
+        timeStyle: "medium"
+      }).format(new Date())}`;
+  } catch (error) {
+    mostrarErrorPartes(
+      `No se pudieron actualizar los partes. Comprueba el enlace CSV publicado y tu conexión. Detalle: ${error.message}`
+    );
+  } finally {
+    botonActualizar.disabled = false;
+  }
 }
 
 function mostrarCodigoQr() {
