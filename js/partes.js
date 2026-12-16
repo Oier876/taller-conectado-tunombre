@@ -26,25 +26,62 @@ const formatoPorcentaje = new Intl.NumberFormat("es-ES", {
   maximumFractionDigits: 1
 });
 
-// Convierte una fecha habitual de Google Forms a un valor que se pueda ordenar.
+// Convierte fechas locales, ISO y fechas separadas por puntos o guiones.
 function leerFecha(fechaTexto) {
+  const partesIso = fechaTexto.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?=$|[T ])/);
+  if (partesIso) {
+    const anio = Number(partesIso[1]);
+    const mes = Number(partesIso[2]);
+    const dia = Number(partesIso[3]);
+    const diaIso = new Date(Date.UTC(anio, mes - 1, dia));
+
+    if (diaIso.getUTCFullYear() !== anio ||
+        diaIso.getUTCMonth() !== mes - 1 ||
+        diaIso.getUTCDate() !== dia) {
+      return null;
+    }
+  }
+
+  const fechaIso = Date.parse(fechaTexto);
+  if (/^\d{4}-\d{1,2}-\d{1,2}(?:$|[T ])/.test(fechaTexto) &&
+      !Number.isNaN(fechaIso)) {
+    return fechaIso;
+  }
+
   const fechaLocal = fechaTexto.match(
-    /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ ,]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/
+    /^(\d{1,2})[/. -](\d{1,2})[/. -](\d{4})(?:[ ,]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/
   );
 
   if (fechaLocal) {
-    return new Date(
-      Number(fechaLocal[3]),
-      Number(fechaLocal[2]) - 1,
-      Number(fechaLocal[1]),
-      Number(fechaLocal[4] || 0),
-      Number(fechaLocal[5] || 0),
-      Number(fechaLocal[6] || 0)
-    ).getTime();
+    const dia = Number(fechaLocal[1]);
+    const mes = Number(fechaLocal[2]);
+    const anio = Number(fechaLocal[3]);
+    const hora = Number(fechaLocal[4] || 0);
+    const minuto = Number(fechaLocal[5] || 0);
+    const segundo = Number(fechaLocal[6] || 0);
+    if (hora > 23 || minuto > 59 || segundo > 59) {
+      return null;
+    }
+
+    const fecha = new Date(
+      anio,
+      mes - 1,
+      dia,
+      hora,
+      minuto,
+      segundo
+    );
+
+    if (fecha.getFullYear() === anio &&
+        fecha.getMonth() === mes - 1 &&
+        fecha.getDate() === dia) {
+      return fecha.getTime();
+    }
   }
 
+  // El último intento admite formatos regionales como 12/15/2026.
   const fechaInternacional = Date.parse(fechaTexto);
-  return Number.isNaN(fechaInternacional) ? 0 : fechaInternacional;
+  return Number.isNaN(fechaInternacional) ? null : fechaInternacional;
 }
 
 function leerCantidad(valor, nombreCampo, numeroFila) {
@@ -81,9 +118,16 @@ function convertirFila(fila, numeroFila) {
     throw new Error(`Falta la fecha en la fila ${numeroFila}.`);
   }
 
+  const fechaOrden = leerFecha(fecha);
+  if (fechaOrden === null) {
+    throw new Error(
+      `La fecha «${fecha}» de la fila ${numeroFila} no tiene un formato válido.`
+    );
+  }
+
   return {
     fecha,
-    fechaOrden: leerFecha(fecha),
+    fechaOrden,
     operario: filaLimpia["Código de operario"],
     turno: filaLimpia["Turno"],
     maquina: filaLimpia["Máquina"],
