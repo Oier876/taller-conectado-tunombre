@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Partes | TXIRBIL Taller Conectado</title>
+  <meta name="description" content="Partes de trabajo digitales de TXIRBIL Mecanizados.">
+  <title>Partes de trabajo | TXIRBIL Taller Conectado</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800">
   <header class="bg-slate-900 text-white">
-    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
-      <a href="index.html" class="font-bold text-lg">TXIRBIL <span class="text-amber-400">Taller Conectado</span></a>
-      <nav aria-label="Navegación principal" class="hidden md:flex flex-wrap items-center gap-2 text-sm">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+      <a href="index.html" class="text-lg font-bold">TXIRBIL <span class="text-amber-400">Taller Conectado</span></a>
+      <nav aria-label="Navegación principal" class="hidden flex-wrap items-center gap-2 text-sm md:flex">
         <a href="index.html" class="rounded px-3 py-2 text-slate-200 hover:bg-slate-700">Inicio</a>
         <a href="nube.html" class="rounded px-3 py-2 text-slate-200 hover:bg-slate-700">La nube</a>
         <a href="partes.html" aria-current="page" class="rounded bg-amber-400 px-3 py-2 font-semibold text-slate-900">Partes</a>
@@ -31,11 +32,113 @@
       </details>
     </div>
   </header>
-  <main class="w-full max-w-5xl mx-auto flex-1 px-4 py-12 md:py-16">
-    <p class="uppercase tracking-widest text-sm text-slate-500">Trabajo digital</p>
-    <h1 class="mt-2 text-4xl font-bold">Partes</h1>
-    <p class="mt-4 max-w-2xl text-lg text-slate-600">En esta sección se añadirán los partes de trabajo digitales de TXIRBIL.</p>
+
+  <main class="w-full flex-1">
+    <section class="bg-slate-900 text-white">
+      <div class="mx-auto max-w-5xl px-4 py-10 md:py-14">
+        <p class="text-sm uppercase tracking-widest text-amber-400">Trabajo digital</p>
+        <h1 class="mt-2 text-4xl font-bold md:text-5xl">Partes de trabajo</h1>
+        <p class="mt-4 max-w-3xl text-lg text-slate-200">
+          Consulta la producción registrada en el formulario de TXIRBIL. Las respuestas se leen
+          desde una hoja de cálculo publicada como CSV.
+        </p>
+      </div>
+    </section>
+
+    <div class="mx-auto max-w-5xl space-y-10 px-4 py-8 md:py-12">
+      <section aria-label="Resumen de producción">
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <article class="rounded-xl border border-slate-200 border-l-4 border-l-blue-600 bg-white p-5 shadow-sm">
+            <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Piezas buenas</h2>
+            <p id="total-buenas" class="mt-2 text-3xl font-bold tabular-nums" aria-live="polite">—</p>
+          </article>
+          <article class="rounded-xl border border-slate-200 border-l-4 border-l-orange-500 bg-white p-5 shadow-sm">
+            <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Piezas defectuosas</h2>
+            <p id="total-defectuosas" class="mt-2 text-3xl font-bold tabular-nums" aria-live="polite">—</p>
+          </article>
+          <article class="rounded-xl border border-slate-200 border-l-4 border-l-amber-500 bg-white p-5 shadow-sm">
+            <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">% defectuosas</h2>
+            <p id="porcentaje-defectuosas" class="mt-2 text-3xl font-bold tabular-nums" aria-live="polite">—</p>
+          </article>
+          <article class="rounded-xl border border-slate-200 border-l-4 border-l-red-600 bg-white p-5 shadow-sm">
+            <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Incidencias</h2>
+            <p id="total-incidencias" class="mt-2 text-3xl font-bold tabular-nums" aria-live="polite">—</p>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="partes-titulo">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p class="text-sm uppercase tracking-widest text-slate-500">Registro de producción</p>
+            <h2 id="partes-titulo" class="mt-1 text-2xl font-bold">Últimos 20 partes</h2>
+          </div>
+          <button id="actualizar-partes" type="button" class="inline-flex min-h-12 items-center justify-center rounded-lg bg-amber-400 px-5 py-3 font-bold text-slate-900 hover:bg-amber-300 focus:outline-none focus:ring-4 focus:ring-amber-200 disabled:cursor-wait disabled:opacity-60">
+            Actualizar
+          </button>
+        </div>
+        <p id="estado-partes" role="status" aria-live="polite" class="mt-4 rounded-lg bg-slate-100 p-4 text-slate-700">
+          Configura la dirección CSV en js/partes.js para cargar los partes.
+        </p>
+        <div class="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+          <table class="w-full min-w-[1050px] border-collapse text-left text-sm">
+            <caption class="sr-only">Los 20 partes de trabajo más recientes</caption>
+            <thead class="bg-slate-900 text-white">
+              <tr>
+                <th scope="col" class="whitespace-nowrap p-3">Fecha y hora</th>
+                <th scope="col" class="whitespace-nowrap p-3">Operario</th>
+                <th scope="col" class="whitespace-nowrap p-3">Turno</th>
+                <th scope="col" class="whitespace-nowrap p-3">Máquina</th>
+                <th scope="col" class="p-3">Pieza</th>
+                <th scope="col" class="whitespace-nowrap p-3 text-right">Buenas</th>
+                <th scope="col" class="whitespace-nowrap p-3 text-right">Defectuosas</th>
+                <th scope="col" class="p-3">Incidencia</th>
+                <th scope="col" class="p-3">Descripción</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-partes" class="divide-y divide-slate-200">
+              <tr>
+                <td colspan="9" class="p-6 text-center text-slate-500">Aún no se han cargado partes.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-3 text-sm text-slate-500">Las filas naranjas indican partes que registran una incidencia.</p>
+      </section>
+
+      <section aria-labelledby="qr-titulo" class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
+          <div>
+            <p class="text-sm uppercase tracking-widest text-slate-500">Formulario de trabajo</p>
+            <h2 id="qr-titulo" class="mt-1 text-2xl font-bold">Acceso con código QR</h2>
+            <p class="mt-3 max-w-2xl text-slate-600">
+              El operario escanea este código con la tablet para abrir el formulario y registrar su parte.
+            </p>
+            <p id="estado-qr" role="status" class="mt-3 text-sm text-slate-600">
+              Configura la dirección del formulario en js/partes.js para mostrar el QR.
+            </p>
+          </div>
+          <div id="codigo-qr" class="mx-auto flex min-h-64 min-w-64 items-center justify-center rounded-lg bg-slate-50 p-3 md:mx-0" aria-label="Código QR del formulario"></div>
+        </div>
+        <p class="mt-4 text-center text-lg font-semibold text-slate-700 md:text-right">Escanea para rellenar tu parte</p>
+      </section>
+
+      <aside class="rounded-lg border-l-4 border-amber-500 bg-amber-50 p-5 text-amber-950">
+        <h2 class="font-bold">Privacidad de los datos</h2>
+        <p class="mt-2">
+          Una hoja publicada como CSV puede verla cualquiera que tenga el enlace. Publica solo datos
+          de prueba o información autorizada: usa códigos como OP-01 y no incluyas nombres,
+          contraseñas ni detalles confidenciales del taller.
+        </p>
+      </aside>
+    </div>
   </main>
-  <footer class="bg-slate-900 text-slate-400 text-xs text-center py-6">TXIRBIL Mecanizados S.L. · Empresa ficticia con fines educativos</footer>
+
+  <footer class="bg-slate-900 py-6 text-center text-xs text-slate-400">
+    TXIRBIL Mecanizados S.L. · Empresa ficticia con fines educativos
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="js/partes.js" defer></script>
 </body>
 </html>
